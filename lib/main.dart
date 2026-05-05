@@ -1,6 +1,6 @@
-import 'dart:io'; // Tambahan untuk mengelola File
+import 'dart:io'; // Untuk mengelola File gambar
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart'; // Tambahan untuk pilih gambar
+import 'package:image_picker/image_picker.dart'; // Untuk fitur upload galeri
 
 void main() {
   runApp(const MaterialApp(
@@ -9,7 +9,7 @@ void main() {
   ));
 }
 
-// Skema Warna Sesuai Gambar
+// Skema Warna Sesuai Identitas SMK Negeri 3 Balige
 const Color navySmk = Color(0xFF0A1D37);
 const Color yellowSmk = Color(0xFFFFB703);
 const Color bgLight = Color(0xFFF3F4F6);
@@ -23,7 +23,7 @@ class PortofolioDashboard extends StatefulWidget {
 }
 
 class _PortofolioDashboardState extends State<PortofolioDashboard> {
-  // Data State: Daftar Prestasi (Ditambah field 'image')
+  // Data State: Daftar Prestasi Utama
   List<Map<String, dynamic>> achievements = [
     {
       "id": "1",
@@ -32,7 +32,7 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
       "tahun": "2024",
       "user": "Ahmad Rizki",
       "isGroup": false,
-      "image": null // Tempat menyimpan file gambar
+      "image": null
     },
     {
       "id": "2",
@@ -43,26 +43,19 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
       "isGroup": true,
       "image": null
     },
-    {
-      "id": "3",
-      "judul": "Juara 1 Festival Tari Tradisional",
-      "kategori": "Seni",
-      "tahun": "2023",
-      "user": "Siti Nurhaliza",
-      "isGroup": false,
-      "image": null
-    },
   ];
 
-  // Fungsi untuk Menambah atau Mengupdate Data
+  // Fungsi untuk Menambah atau Mengupdate Data secara Real-time
   void _saveAchievement(Map<String, dynamic> data) {
     setState(() {
-      if (data.containsKey('id')) {
+      if (data.containsKey('id') && data['id'] != null) {
+        // Logika EDIT
         int index = achievements.indexWhere((element) => element['id'] == data['id']);
         if (index != -1) {
           achievements[index] = data;
         }
       } else {
+        // Logika TAMBAH
         data['id'] = DateTime.now().millisecondsSinceEpoch.toString();
         data['user'] = "Grace Sania Silalahi";
         data['isGroup'] = false;
@@ -102,6 +95,7 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
             ),
             const SizedBox(height: 15),
 
+            // Tombol Tambah
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -121,6 +115,7 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
             ),
             const SizedBox(height: 25),
 
+            // Search Box
             Container(
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
@@ -153,23 +148,15 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
             ),
             const SizedBox(height: 30),
 
-            // Daftar Kartu Dinamis
-            ...achievements.map((item) => prestasiCard(
-                context,
-                item['judul'],
-                item['kategori'],
-                item['tahun'],
-                item['user'],
-                item['isGroup'],
-                item
-            )).toList(),
+            // Mapping List ke Kartu
+            ...achievements.map((item) => prestasiCard(context, item)).toList(),
           ],
         ),
       ),
     );
   }
 
-  Widget prestasiCard(BuildContext context, String judul, String kat, String tahun, String user, bool isGroup, Map<String, dynamic> rawData) {
+  Widget prestasiCard(BuildContext context, Map<String, dynamic> item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(20),
@@ -181,49 +168,39 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Tampilkan Preview Gambar jika ada
-          if (rawData['image'] != null)
+          if (item['image'] != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 15),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(15),
-                child: Image.file(rawData['image'] as File, height: 150, width: double.infinity, fit: BoxFit.cover),
+                child: Image.file(item['image'] as File, height: 150, width: double.infinity, fit: BoxFit.cover),
               ),
             ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text(judul, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: navySmk))),
+              Expanded(child: Text(item['judul'], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: navySmk))),
               const Icon(Icons.more_vert, color: Colors.grey),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              tagLabel(kat,
-                  kat == "Akademik" ? const Color(0xFFFFF7ED) : kat == "Olahraga" ? const Color(0xFFEFF6FF) : const Color(0xFFFEF2F2),
-                  kat == "Akademik" ? const Color(0xFFF97316) : kat == "Olahraga" ? const Color(0xFF2563EB) : Colors.red),
+              tagLabel(item['kategori'], const Color(0xFFFFF7ED), const Color(0xFFF97316)),
               const SizedBox(width: 8),
-              tagLabel(tahun, const Color(0xFFF1F5F9), navySmk),
-            ],
-          ),
-          const SizedBox(height: 15),
-          Row(
-            children: [
-              Icon(isGroup ? Icons.group : Icons.person, size: 16, color: grayText),
-              const SizedBox(width: 6),
-              Text(user, style: const TextStyle(color: grayText, fontSize: 13, fontWeight: FontWeight.w500)),
+              tagLabel(item['tahun'], const Color(0xFFF1F5F9), navySmk),
             ],
           ),
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(child: actionBtn(Icons.visibility, "Detail", navySmk, Colors.white)),
+              Expanded(child: actionBtn(Icons.visibility, "Detail", navySmk, Colors.white,
+                  onPress: () => Navigator.push(context, MaterialPageRoute(builder: (context) => PortofolioDetail(item: item))))),
               const SizedBox(width: 12),
               Expanded(child: actionBtn(Icons.edit, "Edit", const Color(0xFFE2E8F0), grayText,
                   onPress: () => Navigator.push(context,
                       MaterialPageRoute(builder: (context) => PortofolioForm(
-                        initialData: rawData,
+                        initialData: item,
                         onSave: _saveAchievement,
                       ))
                   ))),
@@ -255,19 +232,89 @@ class _PortofolioDashboardState extends State<PortofolioDashboard> {
       ),
     );
   }
+}
 
-  Widget dropDownSimulasi(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFE2E8F0))),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)), const Icon(Icons.keyboard_arrow_down)],
+// --- HALAMAN DETAIL (READ-ONLY) ---
+class PortofolioDetail extends StatelessWidget {
+  final Map<String, dynamic> item;
+  const PortofolioDetail({super.key, required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bgLight,
+      appBar: customAppBar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(25),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("Detail Portofolio", style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: navySmk)),
+            const Text("Informasi lengkap pencapaian siswa", style: TextStyle(color: grayText, fontSize: 14)),
+            const SizedBox(height: 25),
+
+            Container(
+              padding: const EdgeInsets.all(25),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15)]
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  detailViewItem("Nama Prestasi", item['judul']),
+                  detailViewItem("Kategori", item['kategori']),
+                  detailViewItem("Tahun", item['tahun']),
+                  detailViewItem("Nama Siswa", item['user']),
+
+                  const Text("Dokumen Pendukung", style: TextStyle(fontWeight: FontWeight.bold, color: navySmk, fontSize: 14)),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                    ),
+                    child: item['image'] != null
+                        ? ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: Image.file(item['image'] as File, fit: BoxFit.cover),
+                    )
+                        : const Center(child: Text("Tidak ada dokumen", style: TextStyle(color: grayText))),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget detailViewItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.bold, color: navySmk, fontSize: 14)),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10)),
+            child: Text(value, style: const TextStyle(fontSize: 15, color: navySmk, fontWeight: FontWeight.w500)),
+          ),
+        ],
       ),
     );
   }
 }
 
+// --- HALAMAN FORM (TAMBAH/EDIT) ---
 class PortofolioForm extends StatefulWidget {
   final Map<String, dynamic>? initialData;
   final Function(Map<String, dynamic>) onSave;
@@ -282,7 +329,7 @@ class _PortofolioFormState extends State<PortofolioForm> {
   late TextEditingController judulController;
   late TextEditingController kategoriController;
   late TextEditingController tahunController;
-  File? _image; // Variabel untuk menyimpan gambar yang dipilih
+  File? _selectedImage;
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -291,16 +338,13 @@ class _PortofolioFormState extends State<PortofolioForm> {
     judulController = TextEditingController(text: widget.initialData?['judul'] ?? '');
     kategoriController = TextEditingController(text: widget.initialData?['kategori'] ?? '');
     tahunController = TextEditingController(text: widget.initialData?['tahun'] ?? '2024');
-    _image = widget.initialData?['image'] as File?;
+    _selectedImage = widget.initialData?['image'] as File?;
   }
 
-  // Fungsi untuk memicu pemilihan gambar
   Future<void> _pickImage() async {
     final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
-      setState(() {
-        _image = File(pickedFile.path);
-      });
+      setState(() => _selectedImage = File(pickedFile.path));
     }
   }
 
@@ -309,7 +353,7 @@ class _PortofolioFormState extends State<PortofolioForm> {
     bool isEdit = widget.initialData != null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
+      backgroundColor: bgLight,
       appBar: customAppBar(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(25),
@@ -318,7 +362,6 @@ class _PortofolioFormState extends State<PortofolioForm> {
           children: [
             Text(isEdit ? "Edit Portofolio" : "Tambah Portofolio",
                 style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: navySmk)),
-            const Text("Pencapaian siswa-siswi SMA Negeri 3 Balige", style: TextStyle(color: grayText, fontSize: 14)),
             const SizedBox(height: 25),
 
             Container(
@@ -334,7 +377,6 @@ class _PortofolioFormState extends State<PortofolioForm> {
                   const Text("Upload Dokumen", style: TextStyle(fontWeight: FontWeight.bold, color: navySmk)),
                   const SizedBox(height: 10),
 
-                  // Kotak Upload yang bisa diklik
                   GestureDetector(
                     onTap: _pickImage,
                     child: Container(
@@ -345,18 +387,17 @@ class _PortofolioFormState extends State<PortofolioForm> {
                         borderRadius: BorderRadius.circular(15),
                         color: const Color(0xFFF8FAFC),
                       ),
-                      child: _image == null
+                      child: _selectedImage == null
                           ? Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: const [
                           Icon(Icons.cloud_upload, size: 45, color: Color(0xFF94A3B8)),
-                          SizedBox(height: 5),
                           Text("Klik untuk pilih gambar", style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
                         ],
                       )
                           : ClipRRect(
                         borderRadius: BorderRadius.circular(15),
-                        child: Image.file(_image!, fit: BoxFit.cover, width: double.infinity),
+                        child: Image.file(_selectedImage!, fit: BoxFit.cover, width: double.infinity),
                       ),
                     ),
                   ),
@@ -371,7 +412,7 @@ class _PortofolioFormState extends State<PortofolioForm> {
                       "judul": judulController.text,
                       "kategori": kategoriController.text,
                       "tahun": tahunController.text,
-                      "image": _image, // Sertakan image dalam data yang disimpan
+                      "image": _selectedImage,
                     };
                     if (isEdit) newData['id'] = widget.initialData!['id'];
                     if (isEdit) newData['user'] = widget.initialData!['user'];
@@ -383,11 +424,6 @@ class _PortofolioFormState extends State<PortofolioForm> {
                 ],
               ),
             ),
-            const SizedBox(height: 30),
-            const Text("Portofolio Terbaru", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: navySmk)),
-            const SizedBox(height: 15),
-            recentItem("Juara 1 Olimpiade Matematika", "Akademik • 2024", Icons.emoji_events),
-            recentItem("Juara 2 Lomba Karya Tulis", "Akademik • 2024", Icons.stars),
           ],
         ),
       ),
@@ -427,49 +463,25 @@ class _PortofolioFormState extends State<PortofolioForm> {
       ),
     );
   }
-
-  Widget recentItem(String title, String sub, IconData icon) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: navySmk, fontSize: 14)),
-            Text(sub, style: const TextStyle(color: grayText, fontSize: 12)),
-          ]),
-          CircleAvatar(backgroundColor: yellowSmk, child: Icon(icon, color: navySmk, size: 20)),
-        ],
-      ),
-    );
-  }
 }
 
-// Widget AppBar Custom
+// --- GLOBAL WIDGETS ---
 PreferredSizeWidget customAppBar() {
   return AppBar(
     backgroundColor: navySmk,
     elevation: 5,
     iconTheme: const IconThemeData(color: Colors.white),
-    title: Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(5),
-          decoration: const BoxDecoration(color: yellowSmk, shape: BoxShape.circle),
-          child: const Icon(Icons.school, size: 20, color: navySmk),
-        ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text("SMK NEGERI 3", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
-            Text("BALIGE", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: yellowSmk)),
-          ],
-        ),
-      ],
+    title: const Text("SMK NEGERI 3 BALIGE", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+  );
+}
+
+Widget dropDownSimulasi(String text) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFE2E8F0))),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)), const Icon(Icons.keyboard_arrow_down)],
     ),
-    actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.menu, color: Colors.white, size: 28))],
   );
 }
